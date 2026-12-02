@@ -25,6 +25,7 @@ async function main() {
     let songs = await getSongs();
     console.log(songs);
 
+    // show all songs in library list
     let songUL = document.querySelector(".songList").getElementsByTagName("ul")[0]; 
     for (const song of songs) {
         let songName = song.replaceAll("%20", " ");
