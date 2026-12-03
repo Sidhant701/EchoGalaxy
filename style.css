@@ -223,17 +223,23 @@ body{
     padding: 12px;
     display: flex;
     justify-content: center;
-    gap: 20px;
 }
 
+.playControls{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 5px;
+}
 
-.playbar img{
+.playControls img{
     width: 20px;
     filter: invert(1);
     cursor: pointer;
 }
 
-.playbar img:hover{
+.playControls img:hover{
     opacity: 0.8;
 }
 
