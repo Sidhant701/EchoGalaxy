@@ -1,5 +1,8 @@
 console.log("Let\'s write JavaScript codes.");
 
+// use this instead of creating new Audio object every time, so that we can pause the current song when a new song is played. Also, we can use this to get the current time of the song and update the seekbar accordingly.
+let currentSong = new Audio();
+
 async function getSongs() {
     let a = await fetch("http://127.0.0.1:5500/Songs/");
     let response = await a.text();
@@ -14,11 +17,18 @@ async function getSongs() {
     for (let i = 0; i < as.length; i++) {
         const element = as[i];
         if (element.href.endsWith(".mp3")) {
-            songs.push(element.href.split("/Songs/").pop()); // get the right local folder name or it won't work
+            songs.push(element.href.split("/Songs/").pop());
         }
     }
     return songs;
 }
+
+const playMusic = (track) => {
+    // let audio = new Audio("Songs/" + track + ".mp3");
+    currentSong.src = "Songs/" + track + ".mp3";
+    console.log("Playing song:", track);
+    currentSong.play();
+};
 
 async function main() {
     // display list of songs
@@ -42,17 +52,38 @@ async function main() {
 
 
     // Play songs
-    var audio = new Audio("Songs/" + songs[0]);
+    // var audio = new Audio("Songs/" + songs[0]);
 
-    audio.addEventListener("loadeddata", () => {
-        let duration = audio.duration; // duration in seconds
-        console.log(duration);
-    });
+    // audio.addEventListener("loadeddata", () => {
+    //     let duration = audio.duration; // duration in seconds
+    //     console.log(duration);
+    // });
 
-    let play = document.querySelector(".play");
-    play.addEventListener("click", () => {
-        audio.play();
+    // let play = document.querySelector(".play");
+    // play.addEventListener("click", () => {
+    //     audio.play();
+    // });
+
+
+    // Attach event listener to each song in the library list
+    
+    // Array.from(document.querySelectorAll(".playButtonLib")).forEach((button, index) => { // efficient maybe
+    //     button.addEventListener("click", () => {
+    //         let audio = new Audio("Songs/" + songs[index]);
+    //         console.log("Playing song:", songs[index]);
+    //         console.log("Playing song:", li.getElementsByTagName("h3")[0].innerText);
+    //         audio.play();
+    //     });
+    // });
+
+    // Array.from(document.querySelectorAll(".songList ul li")).forEach((li, index) => { // works, but not efficient
+    Array.from(document.querySelector(".songList").getElementsByTagName("li")).forEach((e) => {
+        e.addEventListener("click", () => {
+            let songName = e.querySelector(".info").firstElementChild.innerText;
+            playMusic(songName);
+        });
     });
 }
+
 
 main();
