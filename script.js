@@ -28,6 +28,8 @@ const playMusic = (track) => {
     currentSong.src = "Songs/" + track + ".mp3";
     console.log("Playing song:", track);
     currentSong.play();
+    let playBtn = document.getElementById("playBtn");
+    playBtn.src = "audioPause.svg"; // change play button to pause button
 };
 
 async function main() {
@@ -82,6 +84,19 @@ async function main() {
             let songName = e.querySelector(".info").firstElementChild.innerText;
             playMusic(songName);
         });
+    });
+
+    // Attach event listener to previous, play and next buttons
+    let playBtn = document.getElementById("playBtn");
+    // id can be used directly to get the element by id, BUT, use querySelector to get the element by id(avoids future issues)
+    playBtn.addEventListener("click", () => {
+        if (currentSong.paused) {
+            currentSong.play();
+            playBtn.src = "audioPause.svg";
+        } else {
+            currentSong.pause();
+            playBtn.src = "playButton.svg";
+        }
     });
 }
 
