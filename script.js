@@ -30,6 +30,8 @@ const playMusic = (track) => {
     currentSong.play();
     let playBtn = document.getElementById("playBtn");
     playBtn.src = "audioPause.svg"; // change play button to pause button
+    document.querySelector(".songInfo").innerText = track; // update song name in the player
+    document.querySelector(".songTime").innerText = "0:00 / 0:00";
 };
 
 async function main() {
@@ -92,11 +94,17 @@ async function main() {
     playBtn.addEventListener("click", () => {
         if (currentSong.paused) {
             currentSong.play();
-            playBtn.src = "audioPause.svg";
         } else {
             currentSong.pause();
-            playBtn.src = "playButton.svg";
         }
+    });
+
+    currentSong.addEventListener("pause", () => {
+        playBtn.src = "playButton.svg";
+    });
+
+    currentSong.addEventListener("play", () => {
+        playBtn.src = "audioPause.svg";
     });
 }
 

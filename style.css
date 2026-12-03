@@ -18,6 +18,8 @@ body{
 }
 .right{
     width: 75vw;
+    margin: 15px;
+    position: relative;
 }
 
 .home ul li{
@@ -91,11 +93,6 @@ body{
 
 .footer a:hover {
     color: white;
-}
-
-.right{
-    margin: 15px;
-    position: relative;
 }
 
 .header {
@@ -215,14 +212,21 @@ body{
     /*removing padding p-1 from right and making position of playbar sticky might fix it all*/
     /* position: absolute;
     bottom: 0px; */
-    position: fixed;
-    bottom: 30px;
+    position: absolute;
+    bottom: 0px;
+    left: 0px;
     background-color: rgb(71, 71, 71);
     /* border-radius: 30px; may remove in the future */
-    width: 70vw;
+    width: 100%;
+    box-sizing: border-box;
     padding: 12px;
     display: flex;
     justify-content: center;
+}
+
+.playerTop{ // fix it
+    display: flex;
+    justify-content: space-between;
 }
 
 .playControls{
