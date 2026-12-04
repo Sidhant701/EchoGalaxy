@@ -3,11 +3,33 @@ console.log("Let\'s write JavaScript codes.");
 // use this instead of creating new Audio object every time, so that we can pause the current song when a new song is played. Also, we can use this to get the current time of the song and update the seekbar accordingly.
 let currentSong = new Audio();
 
+function secToMinSec(s) {
+    if (isNaN(s) || s < 0) {
+        return "0:00";
+    }
+    const min = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return `${min}:${sec < 10 ? "0" : ""}${sec}`;
+}
+
+"May not require this"
+// function secToHourMinSec(s) {
+//     if(isNaN(s) || s < 0) {
+//         return "0:00:00";
+//     }
+//     const hour = Math.floor(s / 3600);
+//     if (hour > 0) {
+//         const minSec = secToMinSec(s % 3600);
+//         return `${hour}:${minSec}`;
+//     }
+//     return secToMinSec(s);
+// }
+
 async function getSongs() {
     let a = await fetch("http://127.0.0.1:5500/Songs/");
     let response = await a.text();
     // console.log(response);
-    
+
     let div = document.createElement("div");
     div.innerHTML = response;
     let as = div.getElementsByTagName("a");
@@ -40,7 +62,7 @@ async function main() {
     console.log(songs);
 
     // show all songs in library list
-    let songUL = document.querySelector(".songList").getElementsByTagName("ul")[0]; 
+    let songUL = document.querySelector(".songList").getElementsByTagName("ul")[0];
     for (const song of songs) {
         let songName = song.replaceAll("%20", " ");
         songName = songName.substring(0, songName.length - 4); // remove .mp3 extension
@@ -51,7 +73,7 @@ async function main() {
                                     <p>Sid</p>
                                 </div>
                                 <img class="playButtonLib invert" src="playButton.svg" alt="Play Now" width="20px">
-                            </li>`; 
+                            </li>`;
     }
 
 
@@ -70,7 +92,7 @@ async function main() {
 
 
     // Attach event listener to each song in the library list
-    
+
     // Array.from(document.querySelectorAll(".playButtonLib")).forEach((button, index) => { // efficient maybe
     //     button.addEventListener("click", () => {
     //         let audio = new Audio("Songs/" + songs[index]);
@@ -105,6 +127,39 @@ async function main() {
 
     currentSong.addEventListener("play", () => {
         playBtn.src = "audioPause.svg";
+    });
+
+
+    // Listen for timeupdate event to update the seekbar and song time
+    // currentSong.addEventListener("timeupdate", () => {
+    //     let seekbar = document.querySelector(".seekbar");
+    //     let currentTime = currentSong.currentTime;
+    //     let duration = currentSong.duration;
+    //     let progress = (currentTime / duration) * 100;
+    //     seekbar.value = progress;
+
+    //     // update song time
+    //     let currentMinutes = Math.floor(currentTime / 60);
+    //     let currentSeconds = Math.floor(currentTime % 60);
+    //     if (currentSeconds < 10) {
+    //         currentSeconds = "0" + currentSeconds;
+    //     }
+    //     let totalMinutes = Math.floor(duration / 60);
+    //     let totalSeconds = Math.floor(duration % 60);
+    //     if (totalSeconds < 10) {
+    //         totalSeconds = "0" + totalSeconds;
+    //     }
+    //     document.querySelector(".songTime").innerText = `${currentMinutes}:${currentSeconds} / ${totalMinutes}:${totalSeconds}`;
+    // });
+
+    let lastSec = -1;
+    currentSong.addEventListener("timeupdate", () => {
+        let currSec = Math.floor(currentSong.currentTime);
+        if (currSec !== lastSec) {
+            lastSec = currSec;
+            document.querySelector(".songTime").innerText = `${secToMinSec(currentSong.currentTime)} / ${secToMinSec(currentSong.duration)}`;
+            // console.log(currentSong.currentTime, currentSong.duration);
+        }
     });
 }
 
