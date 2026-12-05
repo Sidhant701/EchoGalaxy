@@ -255,6 +255,7 @@ body{
     position: absolute;
     bottom: 0px;
     left: 0px;
+    cursor: pointer;
 }
 
 .circle{
@@ -265,5 +266,7 @@ body{
     position: absolute; 
     bottom: -4px;
     left: -1px;
-    transition: left 0.1s;
+    transition: left 0.35s linear;
+/* due to the timeUpdate issue, we will have to find a better solution for smooth animation (0.35 must be changed to device dependent value)*/
+
 }
