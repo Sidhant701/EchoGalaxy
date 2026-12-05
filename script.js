@@ -45,13 +45,14 @@ async function getSongs() {
     return songs;
 }
 
-const playMusic = (track) => {
+const playMusic = (track, pause=false) => {
     // let audio = new Audio("Songs/" + track + ".mp3");
     currentSong.src = "Songs/" + track + ".mp3";
-    console.log("Playing song:", track);
-    currentSong.play();
-    let playBtn = document.getElementById("playBtn");
-    playBtn.src = "audioPause.svg"; // change play button to pause button
+    if(!pause) {
+        currentSong.play();
+        let playBtn = document.getElementById("playBtn");
+        playBtn.src = "audioPause.svg"; // change play button to pause button
+    }
     document.querySelector(".songInfo").innerText = track; // update song name in the player
     document.querySelector(".songTime").innerText = "0:00 / 0:00";
 };
@@ -59,13 +60,13 @@ const playMusic = (track) => {
 async function main() {
     // display list of songs
     let songs = await getSongs();
-    console.log(songs);
+    // console.log(songs);
+    playMusic(songs[0].replaceAll("%20", " ").slice(0, -4), true); // play first song in the list
 
     // show all songs in library list
     let songUL = document.querySelector(".songList").getElementsByTagName("ul")[0];
     for (const song of songs) {
-        let songName = song.replaceAll("%20", " ");
-        songName = songName.substring(0, songName.length - 4); // remove .mp3 extension
+        let songName = song.replaceAll("%20", " ").slice(0, -4); // remove .mp3 extension with slice
         songUL.innerHTML += `<li> 
                                 <img class="invert" src="music.svg" alt="music icon" width="20px">
                                 <div class="info">
@@ -105,8 +106,8 @@ async function main() {
     // Array.from(document.querySelectorAll(".songList ul li")).forEach((li, index) => { // works, but not efficient
     Array.from(document.querySelector(".songList").getElementsByTagName("li")).forEach((e) => {
         e.addEventListener("click", () => {
-            let songName = e.querySelector(".info").firstElementChild.innerText;
-            playMusic(songName);
+            let clickedSong = e.querySelector(".info").firstElementChild.innerText;
+            playMusic(clickedSong);
         });
     });
 
@@ -152,14 +153,20 @@ async function main() {
     //     document.querySelector(".songTime").innerText = `${currentMinutes}:${currentSeconds} / ${totalMinutes}:${totalSeconds}`;
     // });
 
-    let lastSec = -1;
+    // let lastSec = -1;
     currentSong.addEventListener("timeupdate", () => {
-        let currSec = Math.floor(currentSong.currentTime);
-        if (currSec !== lastSec) {
-            lastSec = currSec;
+        // let currSec = Math.floor(currentSong.currentTime); // used for timeUpdate efficiency, but causes the circle to move in steps
+        // if (currSec !== lastSec) {
+        //     lastSec = currSec;
             document.querySelector(".songTime").innerText = `${secToMinSec(currentSong.currentTime)} / ${secToMinSec(currentSong.duration)}`;
-            // console.log(currentSong.currentTime, currentSong.duration);
-        }
+            document.querySelector(".circle").style.left = (currentSong.currentTime / currentSong.duration) * 100 + "%";
+            // make the circle animation smooth, refer ".circle" in style.css
+        // }
+    });
+
+    // Add eventListener to seekbar to change the current time of the song
+    document.querySelector(".seekbar").addEventListener("click", (e) => {
+        console.log("Seekbar clicked at: ", e.offsetX, "px");
     });
 }
 
