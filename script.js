@@ -166,7 +166,9 @@ async function main() {
 
     // Add eventListener to seekbar to change the current time of the song
     // make dragging possible for the circle
-    document.querySelector(".seekbar").addEventListener("click", (e) => {
+
+    .REVIEW BELOW CHANGES
+    document.querySelector(".seekbar").addEventListener("mousedown", (e) => {
         console.log("Seekbar clicked at: ", e.offsetX, "px");
         let seekbar = document.querySelector(".seekbar");
         let seekbarWidth = seekbar.offsetWidth;
@@ -174,6 +176,7 @@ async function main() {
         let clickPercentage = clickPosition / seekbarWidth;
         let newTime = clickPercentage * currentSong.duration;
         currentSong.currentTime = newTime;
+        document.querySelector(".circle").style.left = clickPercentage * 100 + "%";
     });
 }
 
@@ -183,6 +186,12 @@ circle.addEventListener("mousedown", (e) => {
     e.preventDefault();
     let seekbar = document.querySelector(".seekbar");
     let seekbarWidth = seekbar.offsetWidth;
+
+    // if circle is not at same position as click, then move the circle to the click position before dragging
+    if(e.offsetX !== circle.offsetLeft) {
+        circle.style.left = e.offsetX + "px";
+        cir
+    }
 
     const onMouseMove = (e) => {
         let newLeft = e.clientX - seekbar.getBoundingClientRect().left;
@@ -200,6 +209,6 @@ circle.addEventListener("mousedown", (e) => {
     document.addEventListener("mousemove", onMouseMove);
     document.addEventListener("mouseup", onMouseUp);
 });
-
+.till here
 
 main();
