@@ -16,6 +16,16 @@ body{
     width: 25vw;
     padding: 10px;
 }
+
+.left .close {
+    /* display: none; */
+    width: 20px;
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    cursor: pointer;
+}
+
 .right{
     width: 75vw;
     margin: 15px;
@@ -111,14 +121,22 @@ body{
     padding: 20px;
 }
 
-.header img{
+.nav{
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.nav img{
     filter: invert(1);
     width: 20px;
+    /* padding: 10px; */ /*maybe useful for better click area*/
 }
-/* img{
-    background-color: rgb(67, 67, 67);
-    border-radius: 15px;
-} */
+
+#hamburger{
+    display: none;
+    cursor: pointer;
+}
 
 .buttons{
     display: flex;
@@ -168,7 +186,7 @@ body{
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
-    overflow-y: scroll;
+    overflow-y: auto;
     max-height: 50vh;
 }   
 
@@ -214,14 +232,12 @@ body{
 
 .playbar{ /*has a problem due to padding p-1 and somehow it goes beyond the right container*/
     /*removing padding p-1 from right and making position of playbar sticky might fix it all*/
-    /* position: absolute;
-    bottom: 0px; */
     position: absolute;
     bottom: 0px;
-    left: 0px;
+    /* left: 0px; */
     background-color: rgb(71, 71, 71);
-    /* border-radius: 30px; may remove in the future */
-    width: 100%;
+    border-radius: 10px; 
+    width: calc(100% - 20px);
     box-sizing: border-box;
     padding: 12px;
 }
@@ -250,15 +266,15 @@ body{
 }
 
 .seekbar{
-    width: 99.7%;
+    width: calc(100% - 30px);
     height: 2px;
     /* background-color: rgb(233, 233, 233);  */ /*can use it to show buffered content*/
     background-color: black;
     border: 2px solid rgb(233, 233, 233);
-    /* border-radius: 5px; */
+    border-radius: 5px;
     position: absolute;
-    bottom: 0px;
-    left: 0px;
+    inset: auto 0 5px; /*top left-right bottom*/
+    margin-inline: auto; /* for left and right */
     cursor: pointer;
 }
 
@@ -273,4 +289,36 @@ body{
     transition: left 0.35s;
 /* due to the timeUpdate issue, we will have to find a better solution for smooth animation (0.35 must be changed to device dependent value)*/
 
+}
+
+
+@media (max-width: 1400px) {
+    .left{
+        background-color: black;
+        position: absolute;
+        left: -120%;
+        transition: all 0.5s;
+        z-index: 1;
+        width: 355px;
+    }
+
+    #hamburger{
+        display: block;
+        /* position: absolute;
+        top: 20px;
+        left: 20px;
+        z-index: 2; */
+    }
+
+    .right{
+        width: 100vw;
+    }
+
+    /* .playbar{ // not required as it is inside ".right"
+        width: 100vw;
+    } */
+
+    .playerTop{
+        margin-block: 10px; /* for top and bottom */ /*might cause issues with layout in phone*/
+    }
 }

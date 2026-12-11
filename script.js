@@ -232,6 +232,17 @@ async function main() {
         document.querySelector(".circle").style.left = percentVal * 100 + "%";
         currentSong.currentTime = (percentVal * currentSong.duration);
     });
+
+
+    // event listener for hamburger menu to show hidden left container
+    document.getElementById("hamburger").addEventListener("click", () => {
+        document.querySelector(".left").style.left = "0%";
+    });
+
+    // event listener for close button to hide left container
+    document.querySelector(".left .close").addEventListener("click", () => {
+        document.querySelector(".left").style.left = "-120%";
+    });
 }
 
 
