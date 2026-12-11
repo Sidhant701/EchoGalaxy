@@ -130,6 +130,24 @@ async function main() {
         playBtn.src = "audioPause.svg";
     });
 
+    let prevBtn = document.getElementById("prevBtn");
+    prevBtn.addEventListener("click", () => {
+        if (currentSong.currentTime > 5 || currentSong.paused) {
+            currentSong.currentTime = 0;
+            currentSong.play();
+            return;
+        }
+        if(currentSong.src.split("/").pop() === songs[0]) { // if don't want to wrap around to last song when current is first
+            currentSong.currentTime = 0;
+            currentSong.play();
+            return;
+        }
+        let currentSongName = document.querySelector(".songInfo").innerText;
+        let currentIndex = songs.findIndex((song) => song.replaceAll("%20", " ").slice(0, -4) === currentSongName);
+        let prevIndex = (currentIndex - 1 + songs.length) % songs.length; // wrap around to last song if current is first
+        let prevSongName = songs[prevIndex].replaceAll("%20", " ").slice(0, -4);
+        playMusic(prevSongName);
+    });
 
     // Listen for timeupdate event to update the seekbar and song time
     // currentSong.addEventListener("timeupdate", () => {
@@ -210,7 +228,9 @@ async function main() {
     // .till here
 
     document.querySelector(".seekbar").addEventListener("click", (e) => {
-        document.querySelector(".circle").style.left = (e.offsetX / e.target.getBoundingClientRect().width * 100 + "%");
+        let percentVal = e.offsetX / e.target.getBoundingClientRect().width;
+        document.querySelector(".circle").style.left = percentVal * 100 + "%";
+        currentSong.currentTime = (percentVal * currentSong.duration);
     });
 }
 
