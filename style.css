@@ -28,7 +28,7 @@ body{
 
 .right{
     width: 75vw;
-    margin: 15px;
+    margin: 15px 0px;
     position: relative;
 }
 
@@ -181,13 +181,17 @@ body{
     padding: 16px;
 }
 
+.SpotifyPlaylists h1{
+    padding: 16px;
+}
+
 .cardContainer{
     margin: 30px;
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
     overflow-y: auto;
-    max-height: 50vh;
+    max-height: 50vh; /*some issues with the height in mobile view*/
 }   
 
 .card{
@@ -312,6 +316,7 @@ body{
 
     .right{
         width: 100vw;
+        margin: 0;
     }
 
     .cardContainer{
@@ -329,5 +334,8 @@ body{
 
     .playerTop{
         margin-block: 10px; /* for top and bottom */ /*might cause issues with layout in phone*/
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
     }
 }
