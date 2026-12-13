@@ -18,7 +18,7 @@ body{
 }
 
 .left .close {
-    /* display: none; */
+    display: none;
     width: 20px;
     position: absolute;
     top: 20px;
@@ -302,16 +302,25 @@ body{
         width: 355px;
     }
 
+    .left .close {
+        display: block;
+    }
+
     #hamburger{
         display: block;
-        /* position: absolute;
-        top: 20px;
-        left: 20px;
-        z-index: 2; */
     }
 
     .right{
         width: 100vw;
+    }
+
+    .cardContainer{
+        margin: 0;
+        justify-content: center;
+    }
+
+    .card{
+        width: 75vw;
     }
 
     /* .playbar{ // not required as it is inside ".right"
