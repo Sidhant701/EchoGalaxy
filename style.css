@@ -251,6 +251,10 @@ body{
     justify-content: space-between;
 }
 
+.songInfo{
+    width: 250px;
+}
+
 .playControls{
     display: flex;
     align-items: center;

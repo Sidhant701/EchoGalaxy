@@ -111,7 +111,7 @@ async function main() {
         });
     });
 
-    // Attach event listener to previous, play and next buttons
+    // event listener for play button
     let playBtn = document.getElementById("playBtn");
     // id can be used directly to get the element by id, BUT, use querySelector to get the element by id(avoids future issues)
     playBtn.addEventListener("click", () => {
@@ -130,23 +130,35 @@ async function main() {
         playBtn.src = "audioPause.svg";
     });
 
+    // event listener for previous button
     let prevBtn = document.getElementById("prevBtn");
     prevBtn.addEventListener("click", () => {
+        // restart if played for more than 5 seconds or paused, else: play prev song
         if (currentSong.currentTime > 5 || currentSong.paused) {
             currentSong.currentTime = 0;
             currentSong.play();
             return;
         }
-        if(currentSong.src.split("/").pop() === songs[0]) { // if don't want to wrap around to last song when current is first
+        let currentSongFile = currentSong.src.split("/").pop();
+        let currentIndex = songs.indexOf(currentSongFile);
+        if (currentIndex === 0) { // if current song is the first song, restart it
             currentSong.currentTime = 0;
             currentSong.play();
             return;
         }
-        let currentSongName = document.querySelector(".songInfo").innerText;
-        let currentIndex = songs.findIndex((song) => song.replaceAll("%20", " ").slice(0, -4) === currentSongName);
-        let prevIndex = (currentIndex - 1 + songs.length) % songs.length; // wrap around to last song if current is first
-        let prevSongName = songs[prevIndex].replaceAll("%20", " ").slice(0, -4);
+        let prevSongName = decodeURIComponent(songs[currentIndex - 1]).slice(0, -4);
         playMusic(prevSongName);
+    });
+
+    // event listener for next button
+    let nextBtn = document.getElementById("nextBtn");
+    nextBtn.addEventListener("click", () => {
+        let currentSongFile = currentSong.src.split("/").pop();
+        let currentIndex = songs.indexOf(currentSongFile);
+        if (currentIndex < songs.length - 1) { // move to next song till last song/index
+            let nextSongName = decodeURIComponent(songs[currentIndex + 1]).slice(0, -4);
+            playMusic(nextSongName);
+        }
     });
 
     // Listen for timeupdate event to update the seekbar and song time
@@ -173,7 +185,7 @@ async function main() {
 
     // let lastSec = -1;
     currentSong.addEventListener("timeupdate", () => {
-        // let currSec = Math.floor(currentSong.currentTime); // used for timeUpdate efficiency, but causes the circle to move in steps
+        // let currSec = Math.floor(currentSong.currentTime); // used for timeUpdate efficiency, BUT causes the circle to move in steps
         // if (currSec !== lastSec) {
         //     lastSec = currSec;
             document.querySelector(".songTime").innerText = `${secToMinSec(currentSong.currentTime)} / ${secToMinSec(currentSong.duration)}`;
