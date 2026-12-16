@@ -82,6 +82,10 @@ body{
 .songList .info{
     width: 100%;
 }
+.songlist .info h3{
+    /* break long words(currently not required but maybe needed in future) */
+    /* word-break: break-all;  */
+}
 
 .playButtonLib{
     opacity: 0;
@@ -191,7 +195,7 @@ body{
     gap: 10px;
     flex-wrap: wrap;
     overflow-y: auto;
-    max-height: 50vh; /*some issues with the height in mobile view*/
+    max-height: 60vh; /*some issues with the height in mobile view*/
 }   
 
 .card{
@@ -249,6 +253,9 @@ body{
 .playerTop{
     display: flex;
     justify-content: space-between;
+    height: 35px;
+    align-items: center;
+    padding-bottom: 5px;
 }
 
 .songInfo{
@@ -260,7 +267,7 @@ body{
     align-items: center;
     justify-content: center;
     gap: 20px;
-    margin-bottom: 5px;
+    margin-right: 80px;
 }
 
 .playControls img{
@@ -308,6 +315,7 @@ body{
         transition: all 0.5s;
         z-index: 1;
         width: 355px;
+        padding: 0;
     }
 
     .left .close {
@@ -341,5 +349,12 @@ body{
         flex-direction: column;
         align-items: center;
         gap: 20px;
+        height: auto;
+    }
+    .songInfo{
+        width: auto;
+    }
+    .playControls{
+        margin-right: 0px;
     }
 }
