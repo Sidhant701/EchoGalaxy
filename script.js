@@ -25,6 +25,7 @@ function secToMinSec(s) {
 //     return secToMinSec(s);
 // }
 
+// function to get the list of songs from the Songs folder
 async function getSongs() {
     let a = await fetch("http://127.0.0.1:5500/Songs/");
     let response = await a.text();
@@ -45,17 +46,18 @@ async function getSongs() {
     return songs;
 }
 
-const playMusic = (track, pause=false) => {
+// function to play the song, and update the song name in the player
+function playMusic(track, pause = false) {
     // let audio = new Audio("Songs/" + track + ".mp3");
     currentSong.src = "Songs/" + track + ".mp3";
-    if(!pause) {
+    if (!pause) {
         currentSong.play();
         let playBtn = document.getElementById("playBtn");
         playBtn.src = "audioPause.svg"; // change play button to pause button
     }
     document.querySelector(".songInfo").innerText = track; // update song name in the player
     document.querySelector(".songTime").innerText = "0:00 / 0:00";
-};
+}
 
 async function main() {
     // display list of songs
@@ -76,21 +78,6 @@ async function main() {
                                 <img class="playButtonLib invert" src="playButton.svg" alt="Play Now" width="20px">
                             </li>`;
     }
-
-
-    // Play songs
-    // var audio = new Audio("Songs/" + songs[0]);
-
-    // audio.addEventListener("loadeddata", () => {
-    //     let duration = audio.duration; // duration in seconds
-    //     console.log(duration);
-    // });
-
-    // let play = document.querySelector(".play");
-    // play.addEventListener("click", () => {
-    //     audio.play();
-    // });
-
 
     // Attach event listener to each song in the library list
 
@@ -130,6 +117,45 @@ async function main() {
         playBtn.src = "audioPause.svg";
     });
 
+
+    // spacebar for play/pause and 2x speed
+    let spacebarTimer = null;
+    let speedBoostActive = false;
+    document.addEventListener("keydown", (e) => {
+        if (e.code !== "Space") return;
+        // ignore spacebar when typing in input or textarea
+        if (e.target.matches("input, textarea, [contenteditable='true']")) return; 
+        e.preventDefault(); // prevent scrolling down when spacebar is pressed
+        if (e.repeat) return; // ignore if key is held down
+        spacebarTimer = setTimeout(() => {
+            currentSong.playbackRate = 2; // set to 2x speed
+            speedBoostActive = true;
+        }, 500);
+    });
+    document.addEventListener("keyup", (e) => {
+        if (e.code !== "Space") return;
+        clearTimeout(spacebarTimer);
+        if (speedBoostActive) {
+            currentSong.playbackRate = 1; // reset to normal speed
+            speedBoostActive = false;
+        } else {
+            if (currentSong.paused) {
+                currentSong.play();
+            } else {
+                currentSong.pause();
+            }
+        }
+    });
+    // reset speed boost when window loses focus(tab changed/minimized)
+    window.addEventListener("blur", () => {
+        clearTimeout(spacebarTimer);
+        if (speedBoostActive) {
+            currentSong.playbackRate = 1;
+            speedBoostActive = false;
+        }
+    });
+
+
     // event listener for previous button
     let prevBtn = document.getElementById("prevBtn");
     prevBtn.addEventListener("click", () => {
@@ -162,27 +188,6 @@ async function main() {
     });
 
     // Listen for timeupdate event to update the seekbar and song time
-    // currentSong.addEventListener("timeupdate", () => {
-    //     let seekbar = document.querySelector(".seekbar");
-    //     let currentTime = currentSong.currentTime;
-    //     let duration = currentSong.duration;
-    //     let progress = (currentTime / duration) * 100;
-    //     seekbar.value = progress;
-
-    //     // update song time
-    //     let currentMinutes = Math.floor(currentTime / 60);
-    //     let currentSeconds = Math.floor(currentTime % 60);
-    //     if (currentSeconds < 10) {
-    //         currentSeconds = "0" + currentSeconds;
-    //     }
-    //     let totalMinutes = Math.floor(duration / 60);
-    //     let totalSeconds = Math.floor(duration % 60);
-    //     if (totalSeconds < 10) {
-    //         totalSeconds = "0" + totalSeconds;
-    //     }
-    //     document.querySelector(".songTime").innerText = `${currentMinutes}:${currentSeconds} / ${totalMinutes}:${totalSeconds}`;
-    // });
-
     // let lastSec = -1;
     currentSong.addEventListener("timeupdate", () => {
         // let currSec = Math.floor(currentSong.currentTime); // used for timeUpdate efficiency, BUT causes the circle to move in steps
