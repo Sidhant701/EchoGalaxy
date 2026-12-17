@@ -1,6 +1,10 @@
 /* Roboto Font */
 @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
 
+:root{
+    --a: 0;
+}
+
 *{
     margin: 0; 
     padding: 0;
@@ -204,6 +208,7 @@ body{
     border-radius: 5px;
     background-color: #252525;
     position: relative;
+    transition: all 0.2s;
 }
 
 .card > *{
@@ -212,6 +217,11 @@ body{
 .card img{
     width: 100%;
     object-fit: contain;
+}
+.card:hover{
+    background-color: #484848;
+    cursor: pointer;
+    --a: 0.9;
 }
 
 .playlistPlay {
@@ -223,15 +233,13 @@ body{
 	position: absolute;
 	top: 170px;
 	right: 20px;
-	display: none;
-}
-.card:hover > .playlistPlay {
+	/* display: none; */
+    opacity: var(--a);
     display: flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
+    transition: all 0.8s;
 }
-
 .playlistPlay img{
     width: 80%;
     position: relative;
@@ -280,6 +288,25 @@ body{
     opacity: 0.8;
 }
 
+.timeVol{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.volume{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+#volBtn{    
+    width: 20px;
+    filter: invert(1);
+    cursor: pointer;
+}
+
 .seekbar{
     width: calc(100% - 30px);
     height: 2px;
@@ -307,7 +334,7 @@ body{
 }
 
 
-@media (max-width: 1400px) {
+@media (max-width: 1200px) {
     .left{
         background-color: black;
         position: absolute;
@@ -337,7 +364,7 @@ body{
     }
 
     .card{
-        width: 75vw;
+        width: 40vw;
     }
 
     /* .playbar{ // not required as it is inside ".right"
@@ -356,5 +383,16 @@ body{
     }
     .playControls{
         margin-right: 0px;
+    }
+
+    .timeVol{
+        flex-direction: column;
+        gap: 5px;
+    }
+}
+
+@media (max-width: 400px) {
+    .card{
+        width: 80vw;
     }
 }

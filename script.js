@@ -260,6 +260,27 @@ async function main() {
     document.querySelector(".left .close").addEventListener("click", () => {
         document.querySelector(".left").style.left = "-120%";
     });
+
+
+    // event listener for volume slider
+    let vol = currentSong.volume; 
+    document.getElementById("volumeSlider").addEventListener("input", (e) => {
+        // volume can be set from 0 to 1, so divide the value by 100
+        vol = e.target.value/100;
+        currentSong.volume = vol;
+    });
+
+    // event listener for volume button to mute/unmute(REVIEW) 
+    // document.getElementById("volBtn").addEventListener("click", () => {
+    //     if (currentSong.volume > 0) {
+    //         vol = currentSong.volume;
+    //         currentSong.volume = 0;
+    //         document.getElementById("volumeSlider").value = 0;
+    //     } else {
+    //         currentSong.volume = vol;
+    //         document.getElementById("volumeSlider").value = vol * 100; // 100 is used because the slider value is from 0 to 100
+    //     }
+    // });
 }
 
 
