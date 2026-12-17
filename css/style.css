@@ -194,12 +194,13 @@ body{
 }
 
 .cardContainer{
-    margin: 30px;
+    margin: 25px;
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
     overflow-y: auto;
-    max-height: 60vh; /*some issues with the height in mobile view*/
+    max-height: 56dvh; /*some issues with height in mobile view*/
+    /* padding-bottom: 20px; */
 }   
 
 .card{
@@ -365,6 +366,7 @@ body{
     .cardContainer{
         margin: 0;
         justify-content: center;
+        margin-bottom: 185px; /*to avoid the playbar overlapping with the cards*/
     }
 
     .card{
@@ -374,6 +376,10 @@ body{
     /* .playbar{ // not required as it is inside ".right"
         width: 100vw;
     } */
+
+    .playbar{
+        position: fixed;
+    }
 
     .playerTop{
         margin-block: 10px; /* for top and bottom */ /*might cause issues with layout in phone*/
@@ -396,6 +402,16 @@ body{
 }
 
 @media (max-width: 400px) {
+    .right{
+        width: 95vw;
+        /* margin: 0; */
+    }
+
+    .playbar{
+        width: 95vw;
+        bottom: 5px;
+    }
+
     .card{
         width: 80vw;
     }
