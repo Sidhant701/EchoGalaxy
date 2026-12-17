@@ -31,6 +31,7 @@ function secToMinSec(s) {
 async function getSongs(folder) {
     currFolder = folder;
     // let a = await fetch(`http://127.0.0.1:5500/${folder}/`); // only works in local server
+
     let a = await fetch(`/${folder}/`);
     let response = await a.text();
 
@@ -97,8 +98,12 @@ function playMusic(track, pause = false) {
 }
 
 async function displayAlbums() {
-    let a = await fetch(`/Songs/`);
+    let a = await fetch(`./Songs/`);
     let response = await a.text();
+    if (!response) {
+        console.error("Failed to fetch albums from /Songs/");
+        return;
+    }
     let div = document.createElement("div");
     div.innerHTML = response;
     let anchors = div.getElementsByTagName("a");
