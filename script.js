@@ -32,12 +32,10 @@ async function getSongs(folder) {
     currFolder = folder;
     let a = await fetch(`http://127.0.0.1:5500/${folder}/`);
     let response = await a.text();
-    // console.log(response);
 
     let div = document.createElement("div");
     div.innerHTML = response;
     let as = div.getElementsByTagName("a");
-    // console.log(as);
 
     songs = [];
     for (let i = 0; i < as.length; i++) {
@@ -46,7 +44,6 @@ async function getSongs(folder) {
             songs.push(element.href.split(`/${folder}/`).pop());
         }
     }
-    // console.log(songs);
 
     // show all songs of the current folder in library list
     let songUL = document.querySelector(".songList").getElementsByTagName("ul")[0];
@@ -87,7 +84,6 @@ async function getSongs(folder) {
 function playMusic(track, pause = false) {
     // let audio = new Audio("Songs/" + track + ".mp3");
     currentSong.src = `/${currFolder}/` + track + ".mp3";
-    console.log(currentSong.src);
     if (!pause) {
         currentSong.play();
         let playBtn = document.getElementById("playBtn");
@@ -103,30 +99,51 @@ async function displayAlbums() {
     let div = document.createElement("div");
     div.innerHTML = response;
     let anchors = div.getElementsByTagName("a");
-    let folders = [];
-    Array.from(anchors).forEach(e => {
-        if (e.href.includes("Songs/")){
-            folders.push(e.href.split('/').pop());
+
+    // async code is causing a problem after innerHTML is used, so we'll use a for loop 
+    let cardContainer = document.querySelector(".cardContainer");
+    let anchorArray = Array.from(anchors);
+    for (let i = 0; i < anchorArray.length; i++) {
+        let e = anchorArray[i];
+        if (e.href.includes("Songs/")) {
+            let folder = e.href.split('/').pop();
+            let a = await fetch(`http://127.0.0.1:5500/Songs/${folder}/info.json`); // metadata of folder(album)
+            let response = await a.json();
+            cardContainer.innerHTML += `
+                <div data-folder="Songs/${folder}" class="card">
+                    <img src="Songs/${folder}/cover.jpg" alt="Happy Hits pic">
+                        <div class="playlistPlay">
+                            <img src="playButton.svg" alt="Play">
+                        </div>
+                        <h2>${response.title}</h2>
+                        <p>${response.description}</p>
+                </div>`
         }
-    });
-    console.log(folders);
-}
+    }
 
-async function main() {
-    // get default list of songs
-    await getSongs("Songs/AW");
-    // console.log(songs);
-    playMusic(songs[0].replaceAll("%20", " ").slice(0, -4), true); // play first song in the list
-
-    // Display all the albums in the page
-    displayAlbums();
-
+    "If we place event listener outside this function, it will not work because the cards are not created yet when the event listener is attached."
     // Load Playlist when a card is clicked
     document.querySelectorAll(".card").forEach(card => {
         card.addEventListener("click", async () => {
             songs = await getSongs(card.dataset.folder);
         });
     });
+}
+
+async function main() {
+    // get default list of songs
+    await getSongs("Songs/AW");
+    playMusic(songs[0].replaceAll("%20", " ").slice(0, -4), true); // play first song in the list
+
+    // Display all the albums in the page
+    displayAlbums();
+
+    // // Load Playlist when a card is clicked(won't work outside displayAlbums())
+    // document.querySelectorAll(".card").forEach(card => {
+    //     card.addEventListener("click", async () => {
+    //         songs = await getSongs(card.dataset.folder);
+    //     });
+    // });
 
     // event listener for play button
     let playBtn = document.getElementById("playBtn");
@@ -154,7 +171,7 @@ async function main() {
     document.addEventListener("keydown", (e) => {
         if (e.code !== "Space") return;
         // ignore spacebar when typing in input or textarea
-        if (e.target.matches("input, textarea, [contenteditable='true']")) return; 
+        if (e.target.matches("input, textarea, [contenteditable='true']")) return;
         e.preventDefault(); // prevent scrolling down when spacebar is pressed
         if (e.repeat) return; // ignore if key is held down
         spacebarTimer = setTimeout(() => {
@@ -223,9 +240,9 @@ async function main() {
         // let currSec = Math.floor(currentSong.currentTime); // used for timeUpdate efficiency, BUT causes the circle to move in steps
         // if (currSec !== lastSec) {
         //     lastSec = currSec;
-            document.querySelector(".songTime").innerText = `${secToMinSec(currentSong.currentTime)} / ${secToMinSec(currentSong.duration)}`;
-            document.querySelector(".circle").style.left = (currentSong.currentTime / currentSong.duration) * 100 + "%";
-            // make the circle animation smooth, refer ".circle" in style.css
+        document.querySelector(".songTime").innerText = `${secToMinSec(currentSong.currentTime)} / ${secToMinSec(currentSong.duration)}`;
+        document.querySelector(".circle").style.left = (currentSong.currentTime / currentSong.duration) * 100 + "%";
+        // make the circle animation smooth, refer ".circle" in style.css
         // }
     });
 
@@ -249,13 +266,13 @@ async function main() {
     //     e.preventDefault();
     //     let seekbar = document.querySelector(".seekbar");
     //     let seekbarWidth = seekbar.offsetWidth;
-    
+
     //     // if circle is not at same position as click, then move the circle to the click position before dragging
     //     if(e.offsetX !== circle.offsetLeft) {
     //         circle.style.left = e.offsetX + "px";
     //         cir
     //     }
-    
+
     //     const onMouseMove = (e) => {
     //         let newLeft = e.clientX - seekbar.getBoundingClientRect().left;
     //         if (newLeft < 0) newLeft = 0;
@@ -263,12 +280,12 @@ async function main() {
     //         let newTime = (newLeft / seekbarWidth) * currentSong.duration;
     //         currentSong.currentTime = newTime;
     //     };
-    
+
     //     const onMouseUp = () => {
     //         document.removeEventListener("mousemove", onMouseMove);
     //         document.removeEventListener("mouseup", onMouseUp);
     //     };
-    
+
     //     document.addEventListener("mousemove", onMouseMove);
     //     document.addEventListener("mouseup", onMouseUp);
     // });
@@ -293,10 +310,10 @@ async function main() {
 
 
     // event listener for volume slider
-    let vol = currentSong.volume; 
+    let vol = currentSong.volume;
     document.getElementById("volumeSlider").addEventListener("input", (e) => {
         // volume can be set from 0 to 1, so divide the value by 100
-        vol = e.target.value/100;
+        vol = e.target.value / 100;
         currentSong.volume = vol;
     });
 
