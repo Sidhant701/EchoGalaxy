@@ -30,7 +30,8 @@ function secToMinSec(s) {
 // function to get the list of songs from the Songs folder
 async function getSongs(folder) {
     currFolder = folder;
-    let a = await fetch(`http://127.0.0.1:5500/${folder}/`);
+    // let a = await fetch(`http://127.0.0.1:5500/${folder}/`); // only works in local server
+    let a = await fetch(`/${folder}/`);
     let response = await a.text();
 
     let div = document.createElement("div");
@@ -96,7 +97,7 @@ function playMusic(track, pause = false) {
 }
 
 async function displayAlbums() {
-    let a = await fetch(`http://127.0.0.1:5500/Songs/`);
+    let a = await fetch(`/Songs/`);
     let response = await a.text();
     let div = document.createElement("div");
     div.innerHTML = response;
@@ -109,7 +110,7 @@ async function displayAlbums() {
         let e = anchorArray[i];
         if (e.href.includes("Songs/")) {
             let folder = e.href.split('/').pop();
-            let a = await fetch(`http://127.0.0.1:5500/Songs/${folder}/info.json`); // metadata of folder(album)
+            let a = await fetch(`/Songs/${folder}/info.json`); // metadata of folder(album)
             let response = await a.json();
             cardContainer.innerHTML += `
                 <div data-folder="Songs/${folder}" class="card">
