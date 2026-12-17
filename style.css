@@ -86,7 +86,7 @@ body{
 .songList .info{
     width: 100%;
 }
-.songlist .info h3{
+.songList .info h3{
     /* break long words(currently not required but maybe needed in future) */
     /* word-break: break-all;  */
 }

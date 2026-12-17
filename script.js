@@ -2,6 +2,8 @@ console.log("Let\'s write JavaScript codes.");
 
 // use this instead of creating new Audio object every time, so that we can pause the current song when a new song is played. Also, we can use this to get the current time of the song and update the seekbar accordingly.
 let currentSong = new Audio();
+let currFolder;
+let songs = [];
 
 function secToMinSec(s) {
     if (isNaN(s) || s < 0) {
@@ -26,8 +28,9 @@ function secToMinSec(s) {
 // }
 
 // function to get the list of songs from the Songs folder
-async function getSongs() {
-    let a = await fetch("http://127.0.0.1:5500/Songs/");
+async function getSongs(folder) {
+    currFolder = folder;
+    let a = await fetch(`http://127.0.0.1:5500/${folder}/`);
     let response = await a.text();
     // console.log(response);
 
@@ -36,37 +39,18 @@ async function getSongs() {
     let as = div.getElementsByTagName("a");
     // console.log(as);
 
-    let songs = [];
+    songs = [];
     for (let i = 0; i < as.length; i++) {
         const element = as[i];
         if (element.href.endsWith(".mp3")) {
-            songs.push(element.href.split("/Songs/").pop());
+            songs.push(element.href.split(`/${folder}/`).pop());
         }
     }
-    return songs;
-}
-
-// function to play the song, and update the song name in the player
-function playMusic(track, pause = false) {
-    // let audio = new Audio("Songs/" + track + ".mp3");
-    currentSong.src = "Songs/" + track + ".mp3";
-    if (!pause) {
-        currentSong.play();
-        let playBtn = document.getElementById("playBtn");
-        playBtn.src = "audioPause.svg"; // change play button to pause button
-    }
-    document.querySelector(".songInfo").innerText = track; // update song name in the player
-    document.querySelector(".songTime").innerText = "0:00 / 0:00";
-}
-
-async function main() {
-    // display list of songs
-    let songs = await getSongs();
     // console.log(songs);
-    playMusic(songs[0].replaceAll("%20", " ").slice(0, -4), true); // play first song in the list
 
-    // show all songs in library list
+    // show all songs of the current folder in library list
     let songUL = document.querySelector(".songList").getElementsByTagName("ul")[0];
+    songUL.innerHTML = ""; // clear the list before adding new songs
     for (const song of songs) {
         let songName = song.replaceAll("%20", " ").slice(0, -4); // remove .mp3 extension with slice
         songUL.innerHTML += `<li> 
@@ -83,7 +67,7 @@ async function main() {
 
     // Array.from(document.querySelectorAll(".playButtonLib")).forEach((button, index) => { // efficient maybe
     //     button.addEventListener("click", () => {
-    //         let audio = new Audio("Songs/" + songs[index]);
+    //         let audio = new Audio(`/${folder}/` + songs[index]);
     //         console.log("Playing song:", songs[index]);
     //         console.log("Playing song:", li.getElementsByTagName("h3")[0].innerText);
     //         audio.play();
@@ -95,6 +79,52 @@ async function main() {
         e.addEventListener("click", () => {
             let clickedSong = e.querySelector(".info").firstElementChild.innerText;
             playMusic(clickedSong);
+        });
+    });
+}
+
+// function to play the song, and update the song name in the player
+function playMusic(track, pause = false) {
+    // let audio = new Audio("Songs/" + track + ".mp3");
+    currentSong.src = `/${currFolder}/` + track + ".mp3";
+    console.log(currentSong.src);
+    if (!pause) {
+        currentSong.play();
+        let playBtn = document.getElementById("playBtn");
+        playBtn.src = "audioPause.svg"; // change play button to pause button
+    }
+    document.querySelector(".songInfo").innerText = track; // update song name in the player
+    document.querySelector(".songTime").innerText = "0:00 / 0:00";
+}
+
+async function displayAlbums() {
+    let a = await fetch(`http://127.0.0.1:5500/Songs/`);
+    let response = await a.text();
+    let div = document.createElement("div");
+    div.innerHTML = response;
+    let anchors = div.getElementsByTagName("a");
+    let folders = [];
+    Array.from(anchors).forEach(e => {
+        if (e.href.includes("Songs/")){
+            folders.push(e.href.split('/').pop());
+        }
+    });
+    console.log(folders);
+}
+
+async function main() {
+    // get default list of songs
+    await getSongs("Songs/AW");
+    // console.log(songs);
+    playMusic(songs[0].replaceAll("%20", " ").slice(0, -4), true); // play first song in the list
+
+    // Display all the albums in the page
+    displayAlbums();
+
+    // Load Playlist when a card is clicked
+    document.querySelectorAll(".card").forEach(card => {
+        card.addEventListener("click", async () => {
+            songs = await getSongs(card.dataset.folder);
         });
     });
 
