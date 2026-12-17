@@ -51,12 +51,12 @@ async function getSongs(folder) {
     for (const song of songs) {
         let songName = song.replaceAll("%20", " ").slice(0, -4); // remove .mp3 extension with slice
         songUL.innerHTML += `<li> 
-                                <img class="invert" src="music.svg" alt="music icon" width="20px">
+                                <img class="invert" src="SVGs/music.svg" alt="music icon" width="20px">
                                 <div class="info">
                                     <h3>${songName}</h3>
                                     <p>Sid</p>
                                 </div>
-                                <img class="playButtonLib invert" src="playButton.svg" alt="Play Now" width="20px">
+                                <img class="playButtonLib invert" src="SVGs/playButton.svg" alt="Play Now" width="20px">
                             </li>`;
     }
 
@@ -89,7 +89,7 @@ function playMusic(track, pause = false) {
     if (!pause) {
         currentSong.play();
         let playBtn = document.getElementById("playBtn");
-        playBtn.src = "audioPause.svg"; // change play button to pause button
+        playBtn.src = "SVGs/audioPause.svg"; // change play button to pause button
     }
     document.querySelector(".songInfo").innerText = track; // update song name in the player
     document.querySelector(".songTime").innerText = "0:00 / 0:00";
@@ -113,9 +113,9 @@ async function displayAlbums() {
             let response = await a.json();
             cardContainer.innerHTML += `
                 <div data-folder="Songs/${folder}" class="card">
-                    <img src="Songs/${folder}/cover.jpg" alt="Happy Hits pic">
+                    <img src="Songs/${folder}/cover.jpg" alt="${folder} cover pic">
                         <div class="playlistPlay">
-                            <img src="playButton.svg" alt="Play">
+                            <img src="SVGs/playButton.svg" alt="Play">
                         </div>
                         <h2>${response.title}</h2>
                         <p>${response.description}</p>
@@ -166,11 +166,11 @@ async function main() {
     });
 
     currentSong.addEventListener("pause", () => {
-        playBtn.src = "playButton.svg";
+        playBtn.src = "SVGs/playButton.svg";
     });
 
     currentSong.addEventListener("play", () => {
-        playBtn.src = "audioPause.svg";
+        playBtn.src = "SVGs/audioPause.svg";
     });
 
 
@@ -317,7 +317,7 @@ async function main() {
         document.querySelector(".left").style.left = "-120%";
     });
 
-    
+
 // Think about storing volume levels in localStorage
     // // VOLUME CONTROLS
     const volBtn = document.getElementById("volBtn");
@@ -328,7 +328,7 @@ async function main() {
     let lastVol = currentSong.volume > 0 ? currentSong.volume : 1; // store last volume before mute, default to 1 if volume is 0
 
     function updateVolumeIcon(v) {
-        volBtn.src = v === 0 ? "mute.svg" : "volume.svg";
+        volBtn.src = v === 0 ? "SVGs/mute.svg" : "SVGs/volume.svg";
     }
 
     // event listener for volume slider

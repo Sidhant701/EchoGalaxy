@@ -5,22 +5,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EchoGalaxy - Web Player: Your Music, Your Way</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="utility.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/utility.css">
 </head>
 
 <body>
-    <!-- <img src="logo.svg" alt="Logo"> [get a custom Logo] -->
+    <!-- <img src="SVGs/logo.svg" alt="Logo"> [get a custom Logo] -->
     <div class="container flex">
         <div class="left">
 
-            <img src="close.svg" alt="close" class="close invert">
+            <img src="SVGs/close.svg" alt="close" class="close invert">
 
             <div class="home bg-grey rounded m-1 p-1">
-                <div class="logo"><img src="logo.svg" class="invert" alt="Logo"></div>
+                <div class="logo"><img src="SVGs/logo.svg" class="invert" alt="Logo"></div>
                 <ul>
-                    <li><img src="home.svg" class="invert" alt="home">Home</li>
-                    <li><img src="search.svg" class="invert" alt="search">Search</li>
+                    <li><img src="SVGs/home.svg" class="invert" alt="home">Home</li>
+                    <li><img src="SVGs/search.svg" class="invert" alt="search">Search</li>
                 </ul>
             </div>
 
@@ -61,9 +61,9 @@
         <div class="right bg-grey rounded p-1">
             <div class="header">
                 <div class="nav">
-                    <img id="hamburger" src="hamburger.svg" alt="menu">
-                    <img src="leftArrow.svg" alt="left">
-                    <img src="rightArrow.svg" alt="right">
+                    <img id="hamburger" src="SVGs/hamburger.svg" alt="menu">
+                    <img src="SVGs/leftArrow.svg" alt="left">
+                    <img src="SVGs/rightArrow.svg" alt="right">
                 </div>
                 <div class="buttons">
                     <button class="signUpbtn">Sign Up</button>
@@ -83,15 +83,15 @@
                     <div class="songInfo"></div>
 
                     <div class="playControls">
-                        <img id="prevBtn" src="audioPrev.svg" alt="Previous">
-                        <img id="playBtn" src="playButton.svg" alt="Play">
-                        <img id="nextBtn" src="audioNext.svg" alt="Next">
+                        <img id="prevBtn" src="SVGs/audioPrev.svg" alt="Previous">
+                        <img id="playBtn" src="SVGs/playButton.svg" alt="Play">
+                        <img id="nextBtn" src="SVGs/audioNext.svg" alt="Next">
                     </div>
 
                     <div class="timeVol">
                         <div class="songTime"></div>
                         <div class="volume">
-                            <img src="volume.svg" alt="volume" id="volBtn">
+                            <img src="SVGs/volume.svg" alt="volume" id="volBtn">
                             <div class="range">
                                 <input type="range" id="volumeSlider">
                                 <!-- below also works, and don't need to divide by 100 in JS -->
@@ -99,7 +99,6 @@
                             </div>
                         </div>
                     </div>
-
                 </div>
 
                 <div class="seekbar">
