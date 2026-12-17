@@ -1,38 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
 
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>EchoGalaxy - Web Player: Your Music, Your Way</title>
-        <link rel="stylesheet" href="style.css">
-        <link rel="stylesheet" href="utility.css">
-    </head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EchoGalaxy - Web Player: Your Music, Your Way</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="utility.css">
+</head>
 
-    <body>
-        <!-- <img src="logo.svg" alt="Logo"> [get a custom Logo] -->
-        <div class="container flex">
-            <div class="left">
+<body>
+    <!-- <img src="logo.svg" alt="Logo"> [get a custom Logo] -->
+    <div class="container flex">
+        <div class="left">
 
-                <img src="close.svg" alt="close" class="close invert">
+            <img src="close.svg" alt="close" class="close invert">
 
-                <div class="home bg-grey rounded m-1 p-1">
-                    <div class="logo"><img src="logo.svg" class="invert" alt="Logo"></div>
-                    <ul>
-                        <li><img src="home.svg" class="invert" alt="home">Home</li>
-                        <li><img src="search.svg" class="invert" alt="search">Search</li>
-                    </ul>
+            <div class="home bg-grey rounded m-1 p-1">
+                <div class="logo"><img src="logo.svg" class="invert" alt="Logo"></div>
+                <ul>
+                    <li><img src="home.svg" class="invert" alt="home">Home</li>
+                    <li><img src="search.svg" class="invert" alt="search">Search</li>
+                </ul>
+            </div>
+
+            <div class="library bg-grey rounded m-1 p-1">
+                <div class="heading">
+                    <!-- Add SVG later if needed -->
+                    <h2>Your Library</h2>
                 </div>
-
-                <div class="library bg-grey rounded m-1 p-1">
-                    <div class="heading">
-                        <!-- Add SVG later if needed -->
-                        <h2>Your Library</h2>
-                    </div>
-                    <div class="songList">
-                        <ul>
-                            <!-- DUMMY LI BELOW -->
-                            <!-- <li>
+                <div class="songList">
+                    <ul>
+                        <!-- DUMMY LI BELOW -->
+                        <!-- <li>
                                 <img class="invert" src="music.svg" alt="music icon" width="20px">
                                 <div class="info">
                                     <h3>Song Name</h3>
@@ -40,76 +40,77 @@
                                 </div>
                                 <img class="playButtonLib invert" src="playButton.svg" alt="Play Now" width="20px">
                             </li> -->
-                        </ul>
-                    </div>
-
-                    <!-- Make Footer a new segment below Library afterwards for better structure -->
-                    <!-- <div class="footer bg-grey rounded m-1 p-1"> -->
-                    <div class="footer">
-                        <li><a href="https://www.spotify.com/in-en/legal/">Legal</a></li>
-                        <li><a href="https://www.spotify.com/in-en/safetyandprivacy/">Safety &amp; Privacy Center</a></li>
-                        <li><a href="https://www.spotify.com/in-en/legal/privacy-policy/">Privacy Policy</a></li>
-                        <li><a href="https://www.spotify.com/in-en/legal/cookies-policy/">Cookies</a></li>
-                        <li><a href="https://www.spotify.com/in-en/legal/privacy-policy/#s3">About Ads</a></li>
-                        <li><a href="https://www.spotify.com/in-en/accessibility/">Accessibility</a></li>
-                    </div>
+                    </ul>
                 </div>
 
-            </div>
-
-
-            <div class="right bg-grey rounded p-1">
-                <div class="header">
-                    <div class="nav">
-                        <img id="hamburger" src="hamburger.svg" alt="menu">
-                        <img src="leftArrow.svg" alt="left">
-                        <img src="rightArrow.svg" alt="right">
-                    </div>
-                    <div class="buttons">
-                        <button class="signUpbtn">Sign Up</button>
-                        <button class="logInbtn">Log In</button>
-                    </div>
-                </div>
-
-                <div class="SpotifyPlaylists">
-                    <h1>EchoGalaxy Playlists</h1>
-                    <div class="cardContainer">
-                        <!-- data-folder helps to identify the folder containing the songs -->
-                    </div>
-                </div>
-
-                <div class="playbar">    
-                    <div class="playerTop">
-                        <div class="songInfo"></div>
-    
-                        <div class="playControls">
-                            <img id="prevBtn" src="audioPrev.svg" alt="Previous">
-                            <img id="playBtn" src="playButton.svg" alt="Play">
-                            <img id="nextBtn" src="audioNext.svg" alt="Next">
-                        </div>
-    
-                        <div class="timeVol">
-                            <div class="songTime"></div>
-                            <div class="volume">
-                                <img src="volume.svg" alt="volume" id="volBtn">
-                                <div class="range">
-                                    <input type="range" id="volumeSlider">
-                                    <!-- below also works, and don't need to divide by 100 in JS -->
-                                    <!-- <input type="range" id="volumeSlider" min="0" max="1" step="0.01"> -->
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <div class="seekbar">
-                        <div class="circle"></div>
-                    </div>
+                <!-- Make Footer a new segment below Library afterwards for better structure -->
+                <!-- <div class="footer bg-grey rounded m-1 p-1"> -->
+                <div class="footer">
+                    <li><a href="https://www.spotify.com/in-en/legal/">Legal</a></li>
+                    <li><a href="https://www.spotify.com/in-en/safetyandprivacy/">Safety &amp; Privacy Center</a></li>
+                    <li><a href="https://www.spotify.com/in-en/legal/privacy-policy/">Privacy Policy</a></li>
+                    <li><a href="https://www.spotify.com/in-en/legal/cookies-policy/">Cookies</a></li>
+                    <li><a href="https://www.spotify.com/in-en/legal/privacy-policy/#s3">About Ads</a></li>
+                    <li><a href="https://www.spotify.com/in-en/accessibility/">Accessibility</a></li>
                 </div>
             </div>
+
         </div>
 
-        <script src="script.js"></script>
-    </body>
+
+        <div class="right bg-grey rounded p-1">
+            <div class="header">
+                <div class="nav">
+                    <img id="hamburger" src="hamburger.svg" alt="menu">
+                    <img src="leftArrow.svg" alt="left">
+                    <img src="rightArrow.svg" alt="right">
+                </div>
+                <div class="buttons">
+                    <button class="signUpbtn">Sign Up</button>
+                    <button class="logInbtn">Log In</button>
+                </div>
+            </div>
+
+            <div class="SpotifyPlaylists">
+                <h1>EchoGalaxy Playlists</h1>
+                <div class="cardContainer">
+                    <!-- data-folder helps to identify the folder containing the songs -->
+                </div>
+            </div>
+
+            <div class="playbar">
+                <div class="playerTop">
+                    <div class="songInfo"></div>
+
+                    <div class="playControls">
+                        <img id="prevBtn" src="audioPrev.svg" alt="Previous">
+                        <img id="playBtn" src="playButton.svg" alt="Play">
+                        <img id="nextBtn" src="audioNext.svg" alt="Next">
+                    </div>
+
+                    <div class="timeVol">
+                        <div class="songTime"></div>
+                        <div class="volume">
+                            <img src="volume.svg" alt="volume" id="volBtn">
+                            <div class="range">
+                                <input type="range" id="volumeSlider">
+                                <!-- below also works, and don't need to divide by 100 in JS -->
+                                <!-- <input type="range" id="volumeSlider" min="0" max="1" step="0.01"> -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="seekbar">
+                    <div class="circle"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
 
 </html>
