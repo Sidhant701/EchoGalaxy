@@ -86,10 +86,10 @@ body{
 .songList .info{
     width: 100%;
 }
-.songList .info h3{
+/* .songList .info h3{
     /* break long words(currently not required but maybe needed in future) */
-    /* word-break: break-all;  */
-}
+    /* word-break: break-all;  
+} */
 
 .playButtonLib{
     opacity: 0;
@@ -304,6 +304,10 @@ body{
 #volBtn{    
     width: 20px;
     filter: invert(1);
+    cursor: pointer;
+}
+
+#volumeSlider{
     cursor: pointer;
 }
 

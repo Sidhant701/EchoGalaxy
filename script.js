@@ -78,6 +78,8 @@ async function getSongs(folder) {
             playMusic(clickedSong);
         });
     });
+
+    return songs;
 }
 
 // function to play the song, and update the song name in the player
@@ -126,14 +128,21 @@ async function displayAlbums() {
     document.querySelectorAll(".card").forEach(card => {
         card.addEventListener("click", async () => {
             songs = await getSongs(card.dataset.folder);
+            document.querySelectorAll(".playlistPlay").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    playMusic(songs[0].replaceAll("%20", " ").slice(0, -4), false);
+                    // play first song in the list if play button is clicked, or if the card is clicked, then just load the playlist without playing the first song. false means it will play immediately
+                });
+            });
         });
     });
+
 }
 
 async function main() {
-    // get default list of songs
-    await getSongs("Songs/AW");
-    playMusic(songs[0].replaceAll("%20", " ").slice(0, -4), true); // play first song in the list
+    // // get default list of songs(not good looking)
+    // await getSongs("Songs/AW");
+    // playMusic(songs[0].replaceAll("%20", " ").slice(0, -4), true); // play first song in the list
 
     // Display all the albums in the page
     displayAlbums();
@@ -308,26 +317,51 @@ async function main() {
         document.querySelector(".left").style.left = "-120%";
     });
 
+    
+// Think about storing volume levels in localStorage
+    // // VOLUME CONTROLS
+    const volBtn = document.getElementById("volBtn");
+    const volumeSlider = document.getElementById("volumeSlider");
+    // // without the below 2 lines, both values are at 1 and 100% by default 
+    // currentSong.volume = .5; // set default volume to 50%
+    // volumeSlider.value = 50; // set default volume slider value to 50
+    let lastVol = currentSong.volume > 0 ? currentSong.volume : 1; // store last volume before mute, default to 1 if volume is 0
+
+    function updateVolumeIcon(v) {
+        volBtn.src = v === 0 ? "mute.svg" : "volume.svg";
+    }
 
     // event listener for volume slider
-    let vol = currentSong.volume;
-    document.getElementById("volumeSlider").addEventListener("input", (e) => {
+    volumeSlider.addEventListener("input", (e) => {
         // volume can be set from 0 to 1, so divide the value by 100
-        vol = e.target.value / 100;
-        currentSong.volume = vol;
+        const newVol = e.target.value / 100;
+        currentSong.volume = newVol;
+        currentSong.muted = newVol === 0; // mute if volume is 0
+
+        // unmuting brings back the last non-zero volume
+        if (newVol > 0) {
+            lastVol = newVol; // update last volume if not muted
+        }
+
+        updateVolumeIcon(currentSong.volume);
     });
 
-    // event listener for volume button to mute/unmute(REVIEW) 
-    // document.getElementById("volBtn").addEventListener("click", () => {
-    //     if (currentSong.volume > 0) {
-    //         vol = currentSong.volume;
-    //         currentSong.volume = 0;
-    //         document.getElementById("volumeSlider").value = 0;
-    //     } else {
-    //         currentSong.volume = vol;
-    //         document.getElementById("volumeSlider").value = vol * 100; // 100 is used because the slider value is from 0 to 100
-    //     }
-    // });
+    // event listener for volume button to mute/unmute
+    volBtn.addEventListener("click", () => {
+        if (currentSong.volume > 0 && !currentSong.muted) {
+            lastVol = currentSong.volume;
+            currentSong.volume = 0;
+            currentSong.muted = true;
+            volumeSlider.value = 0;
+        } else {
+            // restore to 50% of vol if lastVol is less than 1%, else restore to lastVol
+            const restoreVol = lastVol > 0.01 ? lastVol : 0.5;
+            currentSong.volume = restoreVol;
+            currentSong.muted = false;
+            volumeSlider.value = restoreVol * 100; // 100 is used because the slider value is from 0 to 100
+        }
+        updateVolumeIcon(currentSong.volume);
+    });
 }
 
 
