@@ -107,6 +107,7 @@ async function displayAlbums() {
     let div = document.createElement("div");
     div.innerHTML = response;
     let anchors = div.getElementsByTagName("a");
+    console.log(anchors);
 
     // async code is causing a problem after innerHTML is used, so we'll use a for loop 
     let cardContainer = document.querySelector(".cardContainer");
