@@ -3,12 +3,15 @@
 
 :root{
     --a: 0;
+    --theme-color: #1db954;
 }
 
 *{
     margin: 0; 
     padding: 0;
     font-family: 'Roboto', sans-serif;
+    /* makes texts or buttons unselectable(good for mobiles) */
+    user-select: none; 
 }
 
 body{
@@ -312,30 +315,51 @@ body{
     cursor: pointer;
 }
 
-.seekbar{
+
+#seekbar{
+    appearance: none;
+    background: transparent;
     width: calc(100% - 30px);
-    height: 2px;
-    /* background-color: rgb(233, 233, 233);  */ /*can use it to show buffered content*/
-    background-color: black;
-    border: 2px solid rgb(233, 233, 233);
-    border-radius: 5px;
+    height: 12px;
     position: absolute;
     inset: auto 0 5px; /*top left-right bottom*/
     margin-inline: auto; /* for left and right */
     cursor: pointer;
+    --progress: 0%;
 }
-
-.circle{
-    height: 10px;
-    width: 10px;
-    background-color: white;
+/* Chrome, Edge, Safari - Track */
+#seekbar::-webkit-slider-runnable-track {
+    height: 4px;
+    background: linear-gradient(to right, var(--theme-color) var(--progress), #7b7b7b var(--progress)); 
+}
+/* Chrome, Edge, Safari - Thumb */
+#seekbar::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    position: absolute; 
-    bottom: -4px;
-    left: -1px;
-    transition: left 0.35s;
-/* due to the timeUpdate issue, we will have to find a better solution for smooth animation (0.35 must be changed to device dependent value)*/
-
+    background: #fff;
+    margin-top: -4px; /* Centers 12px thumb on 4px track: (4 - 12) / 2 */
+}
+/* Firefox - Track & Progress */
+#seekbar::-moz-range-track {
+    height: 4px;
+    border-radius: 12px;
+    background: #848484;
+}
+#seekbar::-moz-range-progress {
+    height: 4px;
+    border-radius: 12px;
+    background: var(--theme-color);
+}
+/* Firefox - Thumb */
+#seekbar::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
 }
 
 
@@ -373,6 +397,11 @@ body{
         width: 40vw;
     }
 
+    .playlistPlay {
+        top: 57%;
+        right: 15px;
+    }
+
     /* .playbar{ // not required as it is inside ".right"
         width: 100vw;
     } */
@@ -387,18 +416,63 @@ body{
         align-items: center;
         gap: 20px;
         height: auto;
+        position: relative;
+        top: 20px;
     }
     .songInfo{
-        width: auto;
+        /* width: auto; */
+        font-size: 30px;
+        position: relative;
+        top: -35px;
+        width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: center;
     }
     .playControls{
         margin-right: 0px;
     }
-
+    .playControls img{
+        width: 30px;
+    }
+    
     .timeVol{
         flex-direction: column;
         gap: 5px;
     }
+    
+    .songTime{
+        font-size: 18px;
+    }
+
+    #volBtn{
+        width: 30px;
+    }
+
+    #seekbar{
+        width: 90vw;
+        top: 60px;
+    }
+    #seekbar::-webkit-slider-runnable-track {
+        height: 4px;
+    }
+    #seekbar::-moz-range-track {
+        height: 14px;
+    }
+    #seekbar::-moz-range-progress {
+        height: 14px;
+    }
+    #seekbar::-webkit-slider-thumb {
+        width: 20px;
+        height: 20px;
+        margin-top: -8px; /* Centers 20px thumb on 4px track: (4 - 20) / 2 */
+    }
+    #seekbar::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+    }
+
 }
 
 @media (max-width: 400px) {
@@ -410,6 +484,10 @@ body{
     .playbar{
         width: 95vw;
         bottom: 5px;
+    }
+
+    #seekbar{
+        top: 65px;
     }
 
     .card{

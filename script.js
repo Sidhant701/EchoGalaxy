@@ -228,68 +228,86 @@ async function main() {
         }
     });
 
-    // Listen for timeupdate event to update the seekbar and song time
-    // let lastSec = -1;
+    // Listen for timeupdate event to update the song time
     currentSong.addEventListener("timeupdate", () => {
-        // let currSec = Math.floor(currentSong.currentTime); // used for timeUpdate efficiency, BUT causes the circle to move in steps
-        // if (currSec !== lastSec) {
-        //     lastSec = currSec;
         document.querySelector(".songTime").innerText = `${secToMinSec(currentSong.currentTime)} / ${secToMinSec(currentSong.duration)}`;
-        document.querySelector(".circle").style.left = (currentSong.currentTime / currentSong.duration) * 100 + "%";
-        // make the circle animation smooth, refer ".circle" in style.css
-        // }
     });
 
     // Add eventListener to seekbar to change the current time of the song
-    // make dragging possible for the circle
+    let seekbar = document.getElementById("seekbar");
+    let isDragging = false;
+    let seekSyncFrame = null;
 
-    // .REVIEW BELOW CHANGES
-    // document.querySelector(".seekbar").addEventListener("mousedown", (e) => {
-    //     console.log("Seekbar clicked at: ", e.offsetX, "px");
-    //     let seekbar = document.querySelector(".seekbar");
-    //     let seekbarWidth = seekbar.offsetWidth;
-    //     let clickPosition = e.offsetX;
-    //     let clickPercentage = clickPosition / seekbarWidth;
-    //     let newTime = clickPercentage * currentSong.duration;
-    //     currentSong.currentTime = newTime;
-    //     document.querySelector(".circle").style.left = clickPercentage * 100 + "%";
-    // });
-    // // still has some issues
-    // let circle = document.querySelector(".circle");
-    // circle.addEventListener("mousedown", (e) => {
-    //     e.preventDefault();
-    //     let seekbar = document.querySelector(".seekbar");
-    //     let seekbarWidth = seekbar.offsetWidth;
+    function updateSeekSliderUI(percent) {
+        const clampedPercent = Math.min(100, Math.max(0, percent));
+        seekbar.value = clampedPercent;
+        seekbar.style.setProperty('--progress', `${clampedPercent}%`);
+    }
 
-    //     // if circle is not at same position as click, then move the circle to the click position before dragging
-    //     if(e.offsetX !== circle.offsetLeft) {
-    //         circle.style.left = e.offsetX + "px";
-    //         cir
-    //     }
+    function syncSeekFromAudio() {
+        if (Number.isFinite(currentSong.duration) && currentSong.duration > 0) {
+            const percent = (currentSong.currentTime / currentSong.duration) * 100;
+            updateSeekSliderUI(percent);
+        } else {
+            updateSeekSliderUI(0);
+        }
+    }
 
-    //     const onMouseMove = (e) => {
-    //         let newLeft = e.clientX - seekbar.getBoundingClientRect().left;
-    //         if (newLeft < 0) newLeft = 0;
-    //         if (newLeft > seekbarWidth) newLeft = seekbarWidth;
-    //         let newTime = (newLeft / seekbarWidth) * currentSong.duration;
-    //         currentSong.currentTime = newTime;
-    //     };
+    function syncSeekSlider() {
+        seekSyncFrame = null;
+        if (!isDragging) {
+            syncSeekFromAudio();
+        }
+        if (!currentSong.paused) {
+            seekSyncFrame = requestAnimationFrame(syncSeekSlider);
+        }
+    }
 
-    //     const onMouseUp = () => {
-    //         document.removeEventListener("mousemove", onMouseMove);
-    //         document.removeEventListener("mouseup", onMouseUp);
-    //     };
+    function startSeekSync() {
+        if (!currentSong.paused && seekSyncFrame === null) {
+            seekSyncFrame = requestAnimationFrame(syncSeekSlider);
+        }
+    }
 
-    //     document.addEventListener("mousemove", onMouseMove);
-    //     document.addEventListener("mouseup", onMouseUp);
-    // });
-    // .till here
+    function applySeekbarTime() {
+        const percent = Number(seekbar.value);
+        updateSeekSliderUI(percent);
+        if (Number.isFinite(currentSong.duration) && currentSong.duration > 0) {
+            currentSong.currentTime = (percent / 100) * currentSong.duration;
+        }
+    }
 
-    document.querySelector(".seekbar").addEventListener("click", (e) => {
-        let percentVal = e.offsetX / e.target.getBoundingClientRect().width;
-        document.querySelector(".circle").style.left = percentVal * 100 + "%";
-        currentSong.currentTime = (percentVal * currentSong.duration);
+    function finishSeeking() {
+        if (!isDragging) { return; } // prevent multiple calls if pointerup is triggered without pointerdown
+        isDragging = false;
+        applySeekbarTime();
+        startSeekSync();
+    }
+
+    // audio events
+    currentSong.addEventListener("play", startSeekSync); // don't use parantheses for startSeekSync, because we want to pass the function reference, not call it immediately, it will be called when the event is triggered
+    currentSong.addEventListener("loadedmetadata", syncSeekFromAudio);
+    currentSong.addEventListener("seeked", () => {
+        if (!isDragging) {
+            syncSeekFromAudio();
+        }
     });
+
+    seekbar.addEventListener("pointerdown", () => {
+        isDragging = true;
+    });
+
+    seekbar.addEventListener("input", () => {
+        updateSeekSliderUI(Number(seekbar.value));
+        // if changed by keyboard, apply the seek immediately, else, wait for pointerup event to apply the seek
+        if (!isDragging) {
+            applySeekbarTime();
+        }
+    });
+
+    seekbar.addEventListener("pointerup", finishSeeking);
+    seekbar.addEventListener("pointercancel", finishSeeking);
+    seekbar.addEventListener("change", finishSeeking);
 
 
     // event listener for hamburger menu to show hidden left container
@@ -303,7 +321,7 @@ async function main() {
     });
 
 
-// Think about storing volume levels in localStorage
+    // Think about storing volume levels in localStorage
     // // VOLUME CONTROLS
     const volBtn = document.getElementById("volBtn");
     const volumeSlider = document.getElementById("volumeSlider");
