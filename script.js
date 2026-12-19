@@ -87,7 +87,8 @@ async function getSongs(folder) {
 // function to play the song, and update the song name in the player
 function playMusic(track, pause = false) {
     // let audio = new Audio("songs/" + track + ".mp3");
-    currentSong.src = `/${currFolder}/` + track + ".mp3";
+    currentSong.src = `./${currFolder}/` + track + ".mp3";
+    // console.log(currentSong.src);
     if (!pause) {
         currentSong.play();
         let playBtn = document.getElementById("playBtn");
