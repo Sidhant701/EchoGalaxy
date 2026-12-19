@@ -4,6 +4,24 @@ console.log("Let\'s write JavaScript codes.");
 let currentSong = new Audio();
 let currFolder;
 let songs = [];
+let currentTrack;
+let albums = [];
+
+// can be harmful if the path contains special characters, or is a not a relative path, or already encoded, so use this only for the song paths in the albums manifest
+function getAssetPath(path) {
+    return path.split("/").map(encodeURIComponent).join("/");
+}
+
+function playCurrentSong() {
+    const playPromise = currentSong.play();
+    if (playPromise) {
+        playPromise.catch(error => {
+            if (error.name !== "AbortError") {
+                console.error("Unable to play audio:", error);
+            }
+        });
+    }
+}
 
 function secToMinSec(s) {
     if (isNaN(s) || s < 0) {
@@ -27,31 +45,20 @@ function secToMinSec(s) {
 //     return secToMinSec(s);
 // }
 
-// function to get the list of songs from the Songs folder
-async function getSongs(folder) {
-    currFolder = folder;
-    // let a = await fetch(`http://127.0.0.1:5500/${folder}/`); // only works in local server
-    let a = await fetch(`./${folder}/`);
-    let response = await a.text();
-
-    let div = document.createElement("div");
-    div.innerHTML = response;
-    let as = div.getElementsByTagName("a");
-
-    songs = [];
-    for (let i = 0; i < as.length; i++) {
-        const element = as[i];
-        if (element.href.endsWith(".mp3")) {
-            songs.push(element.href.split(`/${folder}/`).pop());
-        }
+// Get the list of songs from the album manifest because static hosts do not list directory contents.
+function getSongs(folder) {
+    const album = albums.find(item => item.folder === folder);
+    if (!album) {
+        throw new Error(`Album "${folder}" was not found in songs/songs.json`);
     }
-    // console.log(songs);
+    currFolder = `songs/${folder}`;
+    songs = album.songs;
 
     // show all songs of the current folder in library list
     let songUL = document.querySelector(".songList").getElementsByTagName("ul")[0];
     songUL.innerHTML = ""; // clear the list before adding new songs
     for (const song of songs) {
-        let songName = song.replaceAll("%20", " ").slice(0, -4); // remove .mp3 extension with slice
+        let songName = song.slice(0, -4); // remove .mp3 extension
         songUL.innerHTML += `<li> 
                                 <img class="invert" src="SVGs/music.svg" alt="music icon" width="20px">
                                 <div class="info">
@@ -62,22 +69,9 @@ async function getSongs(folder) {
                             </li>`;
     }
 
-    // Attach event listener to each song in the library list
-
-    // Array.from(document.querySelectorAll(".playButtonLib")).forEach((button, index) => { // efficient maybe
-    //     button.addEventListener("click", () => {
-    //         let audio = new Audio(`/${folder}/` + songs[index]);
-    //         console.log("Playing song:", songs[index]);
-    //         console.log("Playing song:", li.getElementsByTagName("h3")[0].innerText);
-    //         audio.play();
-    //     });
-    // });
-
-    // Array.from(document.querySelectorAll(".songList ul li")).forEach((li, index) => { // works, but not efficient
-    Array.from(document.querySelector(".songList").getElementsByTagName("li")).forEach((e) => {
-        e.addEventListener("click", () => {
-            let clickedSong = e.querySelector(".info").firstElementChild.innerText;
-            playMusic(clickedSong);
+    Array.from(document.querySelector(".songList").getElementsByTagName("li")).forEach((item, index) => {
+        item.addEventListener("click", () => {
+            playMusic(songs[index]);
         });
     });
 
@@ -86,36 +80,39 @@ async function getSongs(folder) {
 
 // function to play the song, and update the song name in the player
 function playMusic(track, pause = false) {
-    // let audio = new Audio("songs/" + track + ".mp3");
-    currentSong.src = `./${currFolder}/` + track + ".mp3";
-    // console.log(currentSong.src);
+    currentTrack = track;
+    currentSong.src = `./${getAssetPath(`${currFolder}/${track}`)}`;
     if (!pause) {
-        currentSong.play();
-        let playBtn = document.getElementById("playBtn");
-        playBtn.src = "SVGs/audioPause.svg"; // change play button to pause button
+        playCurrentSong();
     }
-    document.querySelector(".songInfo").innerText = track; // update song name in the player
+    document.querySelector(".songInfo").innerText = track.slice(0, -4); // update song name in player
     document.querySelector(".songTime").innerText = "0:00 / 0:00";
 }
 
 async function displayAlbums() {
     let cardContainer = document.querySelector(".cardContainer");
     let res = await fetch(`./songs/songs.json`);
+    if (!res.ok) {
+        throw new Error(`Unable to load songs/songs.json: ${res.status}`);
+    }
     let data = await res.json();
     if (!data || !Array.isArray(data.albums)) {
-        console.error("Failed to fetch albums from /songs/");
-        return;
+        throw new Error("Invalid album manifest in songs/songs.json");
     }
+    albums = data.albums;
     let cardsHTML = "";
     for (const album of data.albums) {
         let folder = album.folder;
-        let encodedFolder = encodeURIComponent(folder); // encode folder name to handle spaces and special characters
+        let encodedFolder = getAssetPath(`songs/${folder}`);
 
-        let a = await fetch(`./songs/${encodedFolder}/info.json`); // metadata of folder(album)
+        let a = await fetch(`./${encodedFolder}/info.json`); // metadata of folder(album)
+        if (!a.ok) {
+            throw new Error(`Unable to load album metadata for "${folder}": ${a.status}`);
+        }
         let response = await a.json();
         cardsHTML += `
-            <div data-folder="songs/${encodedFolder}" class="card">
-                <img src="songs/${encodedFolder}/cover.jpg" alt="${folder} cover pic">
+            <div data-folder="${folder}" class="card">
+                <img src="./${encodedFolder}/cover.jpg" alt="${folder} cover pic">
                     <div class="playlistPlay">
                         <img src="SVGs/playButton.svg" alt="Play">
                     </div>
@@ -125,38 +122,31 @@ async function displayAlbums() {
     }
     cardContainer.innerHTML = cardsHTML;
 
+    // load playlist when a card is clicked
+    cardContainer.addEventListener("click", event => {
+        const card = event.target.closest(".card"); // get closest(parent) card element to clicked target
+        if (!card || !cardContainer.contains(card)) return;
 
-    "If we place event listener outside this function, it will not work because the cards are not created yet when the event listener is attached."
-    // Load Playlist when a card is clicked
-    document.querySelectorAll(".card").forEach(card => {
-        card.addEventListener("click", async () => {
-            songs = await getSongs(card.dataset.folder);
-            // console.log("Songs loaded from folder:", card.dataset.folder);
-            document.querySelectorAll(".playlistPlay").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    playMusic(songs[0].replaceAll("%20", " ").slice(0, -4), false);
-                    // play first song in the list if play button is clicked, or if the card is clicked, then just load the playlist without playing the first song. false means it will play immediately
-                });
-            });
-        });
+        getSongs(card.dataset.folder); // reads data-folder attribute of the card(refer HTML code)
+        // play first song of playlist when its play button is clicked and the songs folder isn't empty
+        if (event.target.closest(".playlistPlay") && songs.length > 0) {
+            playMusic(songs[0]);
+        }
     });
-
 }
 
 async function main() {
-    // // get default list of songs(not good looking)
-    // await getSongs("songs/AW");
-    // playMusic(songs[0].replaceAll("%20", " ").slice(0, -4), true); // play first song in the list
-
     // Display all the albums in the page
-    displayAlbums();
+    displayAlbums().catch(error => {
+        console.error("Failed to display albums:", error);
+    });
 
     // event listener for play button
     let playBtn = document.getElementById("playBtn");
     // id can be used directly to get the element by id, BUT, use querySelector to get the element by id(avoids future issues)
     playBtn.addEventListener("click", () => {
         if (currentSong.paused) {
-            currentSong.play();
+            playCurrentSong();
         } else {
             currentSong.pause();
         }
@@ -193,7 +183,7 @@ async function main() {
             speedBoostActive = false;
         } else {
             if (currentSong.paused) {
-                currentSong.play();
+                playCurrentSong();
             } else {
                 currentSong.pause();
             }
@@ -215,28 +205,26 @@ async function main() {
         // restart if played for more than 5 seconds or paused, else: play prev song
         if (currentSong.currentTime > 5 || currentSong.paused) {
             currentSong.currentTime = 0;
-            currentSong.play();
+            playCurrentSong();
             return;
         }
-        let currentSongFile = currentSong.src.split("/").pop();
-        let currentIndex = songs.indexOf(currentSongFile);
+        let currentIndex = songs.indexOf(currentTrack);
         if (currentIndex === 0) { // if current song is the first song, restart it
             currentSong.currentTime = 0;
-            currentSong.play();
+            playCurrentSong();
             return;
         }
-        let prevSongName = decodeURIComponent(songs[currentIndex - 1]).slice(0, -4);
-        playMusic(prevSongName);
+        if (currentIndex > 0) {
+            playMusic(songs[currentIndex - 1]);
+        }
     });
 
     // event listener for next button
     let nextBtn = document.getElementById("nextBtn");
     nextBtn.addEventListener("click", () => {
-        let currentSongFile = currentSong.src.split("/").pop();
-        let currentIndex = songs.indexOf(currentSongFile);
+        let currentIndex = songs.indexOf(currentTrack);
         if (currentIndex < songs.length - 1) { // move to next song till last song/index
-            let nextSongName = decodeURIComponent(songs[currentIndex + 1]).slice(0, -4);
-            playMusic(nextSongName);
+            playMusic(songs[currentIndex + 1]);
         }
     });
 
