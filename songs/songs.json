@@ -1,5 +1,18 @@
 {
-    "AW" : [
-        
+    "albums" : [
+        {
+            "folder" : "AW",
+            "songs" : [
+                "Alan Walker-All Falls Down.mp3",
+                "Alan Walker-Diamond Heart.mp3"
+            ]
+        },
+        {
+            "folder" : "NCS",
+            "songs" : [
+                "1 Direction-Drag Me Down.mp3",
+                "Avicii-Wake Me Up.mp3"
+            ]
+        }
     ]
 }

@@ -31,8 +31,7 @@ function secToMinSec(s) {
 async function getSongs(folder) {
     currFolder = folder;
     // let a = await fetch(`http://127.0.0.1:5500/${folder}/`); // only works in local server
-
-    let a = await fetch(`/${folder}/`);
+    let a = await fetch(`./${folder}/`);
     let response = await a.text();
 
     let div = document.createElement("div");
@@ -46,6 +45,7 @@ async function getSongs(folder) {
             songs.push(element.href.split(`/${folder}/`).pop());
         }
     }
+    // console.log(songs);
 
     // show all songs of the current folder in library list
     let songUL = document.querySelector(".songList").getElementsByTagName("ul")[0];
@@ -86,7 +86,7 @@ async function getSongs(folder) {
 
 // function to play the song, and update the song name in the player
 function playMusic(track, pause = false) {
-    // let audio = new Audio("Songs/" + track + ".mp3");
+    // let audio = new Audio("songs/" + track + ".mp3");
     currentSong.src = `/${currFolder}/` + track + ".mp3";
     if (!pause) {
         currentSong.play();
@@ -98,43 +98,39 @@ function playMusic(track, pause = false) {
 }
 
 async function displayAlbums() {
-    let a = await fetch(`./Songs/`);
-    let response = await a.text();
-    if (!response) {
-        console.error("Failed to fetch albums from /Songs/");
+    let cardContainer = document.querySelector(".cardContainer");
+    let res = await fetch(`./songs/songs.json`);
+    let data = await res.json();
+    if (!data || !Array.isArray(data.albums)) {
+        console.error("Failed to fetch albums from /songs/");
         return;
     }
-    let div = document.createElement("div");
-    div.innerHTML = response;
-    let anchors = div.getElementsByTagName("a");
-    console.log(anchors);
+    let cardsHTML = "";
+    for (const album of data.albums) {
+        let folder = album.folder;
+        let encodedFolder = encodeURIComponent(folder); // encode folder name to handle spaces and special characters
 
-    // async code is causing a problem after innerHTML is used, so we'll use a for loop 
-    let cardContainer = document.querySelector(".cardContainer");
-    let anchorArray = Array.from(anchors);
-    for (let i = 0; i < anchorArray.length; i++) {
-        let e = anchorArray[i];
-        if (e.href.includes("Songs/")) {
-            let folder = e.href.split('/').pop();
-            let a = await fetch(`/Songs/${folder}/info.json`); // metadata of folder(album)
-            let response = await a.json();
-            cardContainer.innerHTML += `
-                <div data-folder="Songs/${folder}" class="card">
-                    <img src="Songs/${folder}/cover.jpg" alt="${folder} cover pic">
-                        <div class="playlistPlay">
-                            <img src="SVGs/playButton.svg" alt="Play">
-                        </div>
-                        <h2>${response.title}</h2>
-                        <p>${response.description}</p>
-                </div>`
-        }
+        let a = await fetch(`./songs/${encodedFolder}/info.json`); // metadata of folder(album)
+        let response = await a.json();
+        cardsHTML += `
+            <div data-folder="songs/${encodedFolder}" class="card">
+                <img src="songs/${encodedFolder}/cover.jpg" alt="${folder} cover pic">
+                    <div class="playlistPlay">
+                        <img src="SVGs/playButton.svg" alt="Play">
+                    </div>
+                    <h2>${response.title}</h2>
+                    <p>${response.description}</p>
+            </div>`;
     }
+    cardContainer.innerHTML = cardsHTML;
+
 
     "If we place event listener outside this function, it will not work because the cards are not created yet when the event listener is attached."
     // Load Playlist when a card is clicked
     document.querySelectorAll(".card").forEach(card => {
         card.addEventListener("click", async () => {
             songs = await getSongs(card.dataset.folder);
+            // console.log("Songs loaded from folder:", card.dataset.folder);
             document.querySelectorAll(".playlistPlay").forEach(btn => {
                 btn.addEventListener("click", () => {
                     playMusic(songs[0].replaceAll("%20", " ").slice(0, -4), false);
@@ -148,18 +144,11 @@ async function displayAlbums() {
 
 async function main() {
     // // get default list of songs(not good looking)
-    // await getSongs("Songs/AW");
+    // await getSongs("songs/AW");
     // playMusic(songs[0].replaceAll("%20", " ").slice(0, -4), true); // play first song in the list
 
     // Display all the albums in the page
     displayAlbums();
-
-    // // Load Playlist when a card is clicked(won't work outside displayAlbums())
-    // document.querySelectorAll(".card").forEach(card => {
-    //     card.addEventListener("click", async () => {
-    //         songs = await getSongs(card.dataset.folder);
-    //     });
-    // });
 
     // event listener for play button
     let playBtn = document.getElementById("playBtn");

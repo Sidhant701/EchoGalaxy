@@ -1,3 +1,26 @@
 Change SVGs to real images instead of links.
 
 Generate a new icon using Spotify icon to avoid same icons.
+
+Look into the hosting matter(does not work).
+
+use the below Node.js script for auto songs.json update:
+"
+const fs = require("fs");
+const path = require("path");
+
+const songsDir = path.join(__dirname, "songs");
+const albums = fs.readdirSync(songsDir, { withFileTypes: true })
+    .filter(entry => entry.isDirectory())
+    .map(dir => {
+        const files = fs.readdirSync(path.join(songsDir, dir.name))
+            .filter(file => file.endsWith(".mp3"));
+        return { folder: dir.name, songs: files };
+    });
+
+fs.writeFileSync(
+    path.join(songsDir, "songs.json"),
+    JSON.stringify({ albums }, null, 2)
+);
+console.log("songs.json updated!");
+"
