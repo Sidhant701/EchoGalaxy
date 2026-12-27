@@ -31,6 +31,9 @@ Use a modern web browser such as Chrome, Firefox, Edge, or Safari.
 
 Alternatively, launch the project with the Live Server extension in Visual Studio Code.
 
+### Direct Project Link
+https://sidhant701.github.io/EchoGalaxy/
+
 ## Project Structure
 
 ```text
