@@ -1,8 +1,10 @@
+use margin-bottom on .cardContainer so that the playbar doesn't hide the contents behind it after complete scroll down.
+
+might require a fixed height for the playbar in mobile devices since the seekbar moves when songs are played for the 1st time.
+
 Change SVGs to real images instead of links.
 
 Generate a new icon using Spotify icon to avoid same icons.
-
-Look into the hosting matter(does not work).
 
 use the below Node.js script for auto songs.json update:
 "
